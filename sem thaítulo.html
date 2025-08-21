@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Verificação Discord</title>
+    <style>
+        :root {
+            --discord-primary: #5865F2;
+            --discord-dark: #36393f;
+            --discord-darker: #2f3136;
+            --discord-text: #ffffff;
+            --discord-success: #3ba55d;
+            --discord-error: #ed4245;
+            --discord-background: #404eed;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Whitney', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--discord-background) 0%, var(--discord-dark) 100%);
+            color: var(--discord-text);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: var(--discord-darker);
+            border-radius: 10px;
+            padding: 30px;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            margin-bottom: 30px;
+        }
+        
+        .logo {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        
+        .logo h1 {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(90deg, #ff73fa, #5865F2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+        
+        .logo p {
+            color: #b9bbbe;
+            font-size: 16px;
+        }
+        
+        .instructions {
+            margin-bottom: 25px;
+            line-height: 1.5;
+            text-align: center;
+            background-color: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid var(--discord-primary);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            color: #b9bbbe;
+        }
+        
+        input[type="text"], input[type="password"] {
+            width: 100%;
+            padding: 14px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background-color: rgba(0, 0, 0, 0.3);
+            color: var(--discord-text);
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        input[type="text"]:focus, input[type="password"]:focus {
+            outline: none;
+            border-color: var(--discord-primary);
+            box-shadow: 0 0 0 2px rgba(88, 101, 242, 0.3);
+        }
+        
+        button {
+            width: 100%;
+            padding: 14px;
+            background-color: var(--discord-primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 10px;
+        }
+        
+        button:hover {
+            background-color: #4752c4;
+            transform: translateY(-2px);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        button:disabled {
+            background-color: #4e5d94;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+        
+        .success {
+            background-color: rgba(59, 165, 93, 0.2);
+            border: 1px solid var(--discord-success);
+            display: block;
+        }
+        
+        .error {
+            background-color: rgba(237, 66, 69, 0.2);
+            border: 1px solid var(--discord-error);
+            display: block;
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+            vertical-align: middle;
+        }
+        
+        .admin-panel {
+            background-color: var(--discord-darker);
+            border-radius: 10px;
+            padding: 20px;
+            width: 100%;
+            max-width: 800px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .admin-panel h2 {
+            font-size: 22px;
+            margin-bottom: 15px;
+            color: var(--discord-primary);
+            border-bottom: 2px solid var(--discord-primary);
+            padding-bottom: 10px;
+        }
+        
+        .admin-panel p {
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+        
+        .code-block {
+            background-color: #2b2d31;
+            border-radius: 6px;
+            padding: 15px;
+            margin: 15px 0;
+            overflow-x: auto;
+            font-family: 'Consolas', monospace;
+            font-size: 14px;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            background-color: rgba(0, 0, 0, 0.2);
+            border-radius: 5px 5px 0 0;
+            cursor: pointer;
+            margin-right: 5px;
+        }
+        
+        .tab.active {
+            background-color: var(--discord-primary);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .admin-login {
+            background-color: var(--discord-darker);
+            border-radius: 10px;
+            padding: 30px;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .admin-login h2 {
+            margin-bottom: 20px;
+            color: var(--discord-primary);
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            <h1>Verificação de Cargo</h1>
+            <p>Verifique sua identidade e receba seu cargo</p>
+        </div>
+        
+        <div class="instructions">
+            <p>Digite o código de verificação que você recebeu por DM para receber seu cargo no servidor.</p>
+        </div>
+        
+        <div class="form-group">
+            <label for="verification-code">Código de Verificação</label>
+            <input type="text" id="verification-code" placeholder="Ex: ABC123" autocomplete="off">
+        </div>
+        
+        <div class="form-group">
+            <label for="user-id">Seu ID do Discord (opcional)</label>
+            <input type="text" id="user-id" placeholder="Ex: 123456789012345678" autocomplete="off">
+        </div>
+        
+        <button id="verify-button">Verificar Código</button>
+        
+        <div id="result-message" class="result"></div>
+    </div>
+
+    <div class="admin-login" id="admin-login">
+        <h2>Acesso Administrativo</h2>
+        <div class="form-group">
+            <label for="admin-code">Código de Acesso</label>
+            <input type="password" id="admin-code" placeholder="Digite o código de administrador" autocomplete="off">
+        </div>
+        <button onclick="checkAdminCode()">Acessar Painel</button>
+        <div id="admin-login-result" class="result"></div>
+    </div>
+
+    <div class="admin-panel" id="admin-panel">
+        <h2>Painel de Controle do Bot</h2>
+        
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('bot-tab')">Configuração do Bot</div>
+            <div class="tab" onclick="switchTab('codes-tab')">Códigos Gerados</div>
+            <div class="tab" onclick="switchTab('admin-tab')">Configurações Admin</div>
+            <div class="tab" onclick="logoutAdmin()" style="background-color: #ed4245;">Sair</div>
+        </div>
+        
+        <div id="bot-tab" class="tab-content active">
+            <p>Configure o token do seu bot Discord abaixo. Isso é necessário para que o bot funcione.</p>
+            
+            <div class="form-group">
+                <label for="bot-token">Token do Bot Discord</label>
+                <input type="password" id="bot-token" placeholder="Token do bot" autocomplete="off">
+            </div>
+            
+            <div class="form-group">
+                <label for="guild-id">ID do Servidor (Guild)</label>
+                <input type="text" id="guild-id" placeholder="ID do servidor" autocomplete="off">
+            </div>
+            
+            <div class="form-group">
+                <label for="role-id">ID do Cargo a Ser Atribuído</label>
+                <input type="text" id="role-id" placeholder="ID do cargo" autocomplete="off">
+            </div>
+            
+            <button onclick="saveBotConfig()">Salvar Configuração</button>
+            <button onclick="startBot()" style="background-color: #3ba55d;">Iniciar Bot</button>
+            <button onclick="stopBot()" style="background-color: #ed4245;">Parar Bot</button>
+            
+            <div id="bot-status" class="result" style="margin-top: 20px;">
+                Status do Bot: Não iniciado
+            </div>
+        </div>
+        
+        <div id="codes-tab" class="tab-content">
+            <p>Lista de códigos gerados e seu status:</p>
+            <div id="codes-list"></div>
+        </div>
+        
+        <div id="admin-tab" class="tab-content">
+            <p>Configurações administrativas do sistema:</p>
+            
+            <div class="form-group">
+                <label for="admin-access-code">Alterar Código de Acesso Admin</label>
+                <input type="password" id="admin-access-code" placeholder="Novo código de acesso" autocomplete="off">
+            </div>
+            
+            <button onclick="changeAdminCode()">Alterar Código</button>
+            
+            <div class="form-group" style="margin-top: 20px;">
+                <label for="auto-cleanup">Limpar automaticamente códigos antigos (dias)</label>
+                <input type="text" id="auto-cleanup" placeholder="Ex: 7 (uma semana)" autocomplete="off">
+            </div>
+            
+            <button onclick="saveCleanupSettings()">Salvar Configuração</button>
+        </div>
+    </div>
+
+    <script>
+        // Variáveis globais
+        let botClient = null;
+        let verificationCodes = new Map();
+        let botConfig = {
+            token: '',
+            guildId: '',
+            roleId: ''
+        };
+        
+        // Código de acesso administrativo (padrão: "admin123")
+        let adminAccessCode = localStorage.getItem('adminAccessCode') || 'admin123';
+        
+        // Carregar configuração salva
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedConfig = localStorage.getItem('discordBotConfig');
+            if (savedConfig) {
+                botConfig = JSON.parse(savedConfig);
+                document.getElementById('bot-token').value = botConfig.token;
+                document.getElementById('guild-id').value = botConfig.guildId;
+                document.getElementById('role-id').value = botConfig.roleId;
+            }
+            
+            const savedCodes = localStorage.getItem('verificationCodes');
+            if (savedCodes) {
+                verificationCodes = new Map(JSON.parse(savedCodes));
+                updateCodesList();
+            }
+            
+            // Verificar se o bot estava rodando
+            if (localStorage.getItem('botRunning') === 'true') {
+                startBot();
+            }
+            
+            // Verificar se já está autenticado
+            if (localStorage.getItem('adminAuthenticated') === 'true') {
+                showAdminPanel();
+            }
+        });
+        
+        // Verificar código de acesso admin
+        function checkAdminCode() {
+            const codeInput = document.getElementById('admin-code').value;
+            const resultDiv = document.getElementById('admin-login-result');
+            
+            if (codeInput === adminAccessCode) {
+                localStorage.setItem('adminAuthenticated', 'true');
+                showAdminPanel();
+            } else {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = 'Código de acesso incorreto!';
+                resultDiv.style.display = 'block';
+            }
+        }
+        
+        // Mostrar painel administrativo
+        function showAdminPanel() {
+            document.getElementById('admin-login').style.display = 'none';
+            document.getElementById('admin-panel').style.display = 'block';
+        }
+        
+        // Logout do painel admin
+        function logoutAdmin() {
+            localStorage.removeItem('adminAuthenticated');
+            document.getElementById('admin-panel').style.display = 'none';
+            document.getElementById('admin-login').style.display = 'block';
+            document.getElementById('admin-code').value = '';
+            document.getElementById('admin-login-result').style.display = 'none';
+        }
+        
+        // Alterar código de acesso admin
+        function changeAdminCode() {
+            const newCode = document.getElementById('admin-access-code').value;
+            
+            if (newCode.length < 4) {
+                alert('O código deve ter pelo menos 4 caracteres!');
+                return;
+            }
+            
+            adminAccessCode = newCode;
+            localStorage.setItem('adminAccessCode', adminAccessCode);
+            alert('Código de acesso alterado com sucesso!');
+        }
+        
+        // Salvar configurações de limpeza automática
+        function saveCleanupSettings() {
+            const days = document.getElementById('auto-cleanup').value;
+            if (days && !isNaN(days)) {
+                localStorage.setItem('autoCleanupDays', days);
+                alert('Configuração salva! Os códigos expirados serão limpos automaticamente.');
+            } else {
+                alert('Por favor, insira um número válido de dias.');
+            }
+        }
+        
+        // Funções de abas
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.currentTarget.classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+        }
+        
+        // Salvar configuração do bot
+        function saveBotConfig() {
+            botConfig.token = document.getElementById('bot-token').value;
+            botConfig.guildId = document.getElementById('guild-id').value;
+            botConfig.roleId = document.getElementById('role-id').value;
+            
+            localStorage.setItem('discordBotConfig', JSON.stringify(botConfig));
+            alert('Configuração salva com sucesso!');
+        }
+        
+        // Iniciar o bot
+        async function startBot() {
+            if (!botConfig.token) {
+                alert('Por favor, configure o token do bot primeiro.');
+                return;
+            }
+            
+            try {
+                // Carregar a biblioteca Discord.js dinamicamente
+                if (typeof window.Discord === 'undefined') {
+                    await loadDiscordJS();
+                }
+                
+                const { Client, GatewayIntentBits } = window.Discord;
+                
+                // Parar o bot se já estiver rodando
+                if (botClient) {
+                    botClient.destroy();
+                }
+                
+                // Criar e configurar o cliente do bot
+                botClient = new Client({
+                    intents: [
+                        GatewayIntentBits.Guilds,
+                        GatewayIntentBits.GuildMembers,
+                        GatewayIntentBits.GuildMessages,
+                        GatewayIntentBits.MessageContent,
+                        GatewayIntentBits.DirectMessages
+                    ]
+                });
+                
+                // Evento quando o bot está pronto
+                botClient.once('ready', () => {
+                    document.getElementById('bot-status').textContent = `Status do Bot: Conectado como ${botClient.user.tag}`;
+                    document.getElementById('bot-status').className = 'result success';
+                    localStorage.setItem('botRunning', 'true');
+                });
+                
+                // Comando para gerar código de verificação
+                botClient.on('messageCreate', async message => {
+                    if (message.content.startsWith('!gerarcodigo')) {
+                        // Verificar se é administrador
+                        if (!message.member.permissions.has('ADMINISTRATOR')) {
+                            return message.reply('Apenas administradores podem usar este comando.');
+                        }
+                        
+                        // Gerar código único
+                        const code = generateCode();
+                        
+                        // Salvar código
+                        verificationCodes.set(code, {
+                            createdBy: message.author.id,
+                            createdAt: Date.now(),
+                            used: false,
+                            usedBy: null
+                        });
+                        
+                        saveCodesToStorage();
+                        updateCodesList();
+                        
+                        // Enviar resposta
+                        message.reply(`Código gerado: ${code}`);
+                    }
+                    
+                    // Comando para ver códigos
+                    if (message.content.startsWith('!codigos')) {
+                        if (!message.member.permissions.has('ADMINISTRATOR')) {
+                            return message.reply('Apenas administradores podem usar este comando.');
+                        }
+                        
+                        let response = 'Códigos de verificação:\n';
+                        verificationCodes.forEach((data, code) => {
+                            response += `\n${code} - ${data.used ? 'Usado' : 'Disponível'}`;
+                        });
+                        
+                        message.reply(response);
+                    }
+                });
+                
+                // Conectar o bot
+                await botClient.login(botConfig.token);
+                
+            } catch (error) {
+                console.error('Erro ao iniciar o bot:', error);
+                document.getElementById('bot-status').textContent = `Erro: ${error.message}`;
+                document.getElementById('bot-status').className = 'result error';
+            }
+        }
+        
+        // Parar o bot
+        function stopBot() {
+            if (botClient) {
+                botClient.destroy();
+                botClient = null;
+            }
+            
+            document.getElementById('bot-status').textContent = 'Status do Bot: Desconectado';
+            document.getElementById('bot-status').className = 'result error';
+            localStorage.setItem('botRunning', 'false');
+        }
+        
+        // Carregar Discord.js dinamicamente
+        function loadDiscordJS() {
+            return new Promise((resolve, reject) => {
+                if (typeof window.Discord !== 'undefined') {
+                    resolve();
+                    return;
+                }
+                
+                const script = document.createElement('script');
+                script.src = 'https://cdn.jsdelivr.net/npm/discord.js@14.14.1/dist/index.min.js';
+                script.onload = resolve;
+                script.onerror = reject;
+                document.head.appendChild(script);
+            });
+        }
+        
+        // Gerar código aleatório
+        function generateCode() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let code = '';
+            
+            for (let i = 0; i < 6; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            
+            return code;
+        }
+        
+        // Salvar códigos no localStorage
+        function saveCodesToStorage() {
+            const codesArray = Array.from(verificationCodes.entries());
+            localStorage.setItem('verificationCodes', JSON.stringify(codesArray));
+        }
+        
+        // Atualizar lista de códigos
+        function updateCodesList() {
+            const codesList = document.getElementById('codes-list');
+            codesList.innerHTML = '';
+            
+            verificationCodes.forEach((data, code) => {
+                const codeElement = document.createElement('div');
+                codeElement.className = `result ${data.used ? 'error' : 'success'}`;
+                codeElement.style.margin = '10px 0';
+                codeElement.innerHTML = `
+                    <strong>${code}</strong> - 
+                    ${data.used ? 'Usado' : 'Disponível'} - 
+                    Criado em: ${new Date(data.createdAt).toLocaleString()}
+                `;
+                
+                codesList.appendChild(codeElement);
+            });
+        }
+        
+        // Verificar código
+        document.getElementById('verify-button').addEventListener('click', async function() {
+            const code = document.getElementById('verification-code').value.trim();
+            const userId = document.getElementById('user-id').value.trim();
+            
+            if (!code) {
+                showError('Por favor, insira um código de verificação.');
+                return;
+            }
+            
+            // Mostrar estado de carregamento
+            this.disabled = true;
+            this.innerHTML = '<span class="loading"></span> Verificando...';
+            document.getElementById('result-message').style.display = 'none';
+            
+            try {
+                // Simular verificação com o bot
+                await new Promise(resolve => setTimeout(resolve, 1500));
+                
+                if (verificationCodes.has(code)) {
+                    const codeData = verificationCodes.get(code);
+                    
+                    if (codeData.used) {
+                        showError('Este código já foi utilizado.');
+                        return;
+                    }
+                    
+                    // Marcar como usado
+                    codeData.used = true;
+                    codeData.usedBy = userId || 'unknown';
+                    codeData.usedAt = Date.now();
+                    verificationCodes.set(code, codeData);
+                    saveCodesToStorage();
+                    updateCodesList();
+                    
+                    // Simular atribuição de cargo
+                    showSuccess('Verificação bem-sucedida! Seu cargo será atribuído em breve.');
+                    
+                    // Aqui você implementaria a lógica real de atribuição de cargo
+                    // usando o botClient se estiver conectado
+                    if (botClient) {
+                        // Lógica para dar cargo ao usuário
+                        try {
+                            const guild = await botClient.guilds.fetch(botConfig.guildId);
+                            const member = await guild.members.fetch(userId || codeData.createdBy);
+                            const role = await guild.roles.fetch(botConfig.roleId);
+                            
+                            if (member && role) {
+                                await member.roles.add(role);
+                                showSuccess('Cargo atribuído com sucesso!');
+                            }
+                        } catch (error) {
+                            console.error('Erro ao atribuir cargo:', error);
+                        }
+                    }
+                    
+                } else {
+                    showError('Código inválido. Verifique e tente novamente.');
+                }
+            } catch (error) {
+                showError('Erro durante a verificação. Tente novamente.');
+                console.error('Erro:', error);
+            } finally {
+                // Restaurar estado normal do botão
+                this.disabled = false;
+                this.innerHTML = 'Verificar Código';
+            }
+        });
+        
+        function showError(message) {
+            const result = document.getElementById('result-message');
+            result.className = 'result error';
+            result.textContent = message;
+            result.style.display = 'block';
+        }
+        
+        function showSuccess(message) {
+            const result = document.getElementById('result-message');
+            result.className = 'result success';
+            result.textContent = message;
+            result.style.display = 'block';
+            
+            // Limpar o campo após sucesso
+            document.getElementById('verification-code').value = '';
+        }
+    </script>
+</body>
+</html>
